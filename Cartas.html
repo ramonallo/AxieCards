@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Combinador de Cartas - Axie Infinity</title>
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --light-color: #ecf0f1;
+            --dark-color: #34495e;
+            --beast-color: #e67e22;
+            --aquatic-color: #3498db;
+            --plant-color: #27ae60;
+            --bird-color: #9b59b6;
+            --bug-color: #e74c3c;
+            --reptile-color: #1abc9c;
+            --mech-color: #95a5a6;
+            --dawn-color: #f1c40f;
+            --dusk-color: #8e44ad;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--primary-color);
+            line-height: 1.6;
+            padding: 20px;
+            background-image: linear-gradient(135deg, #1a2a3a 0%, #2c3e50 100%);
+            min-height: 100vh;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+        }
+        
+        h1 {
+            margin-bottom: 10px;
+            color: #fff;
+        }
+        
+        .subtitle {
+            font-size: 1.1em;
+            opacity: 0.8;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: transform 0.3s, box-shadow 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0, 0, 0, 0.3);
+        }
+        
+        .card.selected {
+            border: 3px solid var(--accent-color);
+            transform: scale(1.05);
+        }
+        
+        .card-image {
+            width: 100%;
+            height: 280px;
+            object-fit: contain;
+            border-bottom: 1px solid #eee;
+            background-color: #f8f9fa;
+            padding: 10px;
+        }
+        
+        .card-info {
+            padding: 15px;
+        }
+        
+        .card-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+            font-size: 1.1em;
+        }
+        
+        .card-type {
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            display: inline-block;
+            color: white;
+            font-weight: bold;
+        }
+        
+        .type-beast { background-color: var(--beast-color); }
+        .type-aquatic { background-color: var(--aquatic-color); }
+        .type-plant { background-color: var(--plant-color); }
+        .type-bird { background-color: var(--bird-color); }
+        .type-bug { background-color: var(--bug-color); }
+        .type-reptile { background-color: var(--reptile-color); }
+        .type-mech { background-color: var(--mech-color); }
+        .type-dawn { background-color: var(--dawn-color); color: #333; }
+        .type-dusk { background-color: var(--dusk-color); }
+        
+        .card-description {
+            font-size: 0.85em;
+            color: var(--dark-color);
+        }
+        
+        .card-energy {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: rgba(0, 0, 0, 0.7);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .card-attack {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background-color: rgba(231, 76, 60, 0.8);
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        .filter-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            background-color: var(--secondary-color);
+            color: white;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            font-weight: bold;
+        }
+        
+        button:hover {
+            background-color: #2980b9;
+        }
+        
+        button.active {
+            background-color: var(--accent-color);
+        }
+        
+        .combo-section {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 30px;
+            backdrop-filter: blur(10px);
+            color: white;
+        }
+        
+        .combo-section h2 {
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        
+        .combo-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .combo-item {
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 15px;
+            transition: transform 0.3s;
+        }
+        
+        .combo-item:hover {
+            transform: translateY(-3px);
+        }
+        
+        .combo-cards {
+            display: flex;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        
+        .combo-card {
+            width: 60px;
+            height: 80px;
+            border-radius: 5px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            background-color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .combo-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 5px;
+        }
+        
+        .combo-description {
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+        
+        .search-box {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            width: 250px;
+            font-size: 1em;
+        }
+        
+        .selected-cards {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 20px;
+            padding: 15px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            min-height: 100px;
+        }
+        
+        .selected-card {
+            width: 80px;
+            height: 110px;
+            border-radius: 5px;
+            overflow: hidden;
+            position: relative;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+            background-color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .selected-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 5px;
+        }
+        
+        .remove-card {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            background-color: rgba(231, 76, 60, 0.8);
+            color: white;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        
+        .empty-state {
+            text-align: center;
+            padding: 20px;
+            color: rgba(255, 255, 255, 0.7);
+            width: 100%;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: white;
+        }
+        
+        .error-message {
+            background-color: rgba(231, 76, 60, 0.2);
+            color: white;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            text-align: center;
+        }
+        
+        @media (max-width: 768px) {
+            .card-grid {
+                grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            }
+            
+            .card-image {
+                height: 200px;
+            }
+            
+            .controls {
+                flex-direction: column;
+            }
+            
+            .search-box {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Combinador de Cartas - Axie Infinity</h1>
+            <p class="subtitle">Visualize suas cartas e descubra combos poderosos</p>
+        </header>
+        
+        <div class="controls">
+            <div class="filter-buttons">
+                <button class="filter-btn active" data-filter="all">Todas</button>
+                <button class="filter-btn" data-filter="beast">Beast</button>
+                <button class="filter-btn" data-filter="aquatic">Aquatic</button>
+                <button class="filter-btn" data-filter="plant">Plant</button>
+                <button class="filter-btn" data-filter="bird">Bird</button>
+                <button class="filter-btn" data-filter="bug">Bug</button>
+                <button class="filter-btn" data-filter="reptile">Reptile</button>
+            </div>
+            
+            <input type="text" class="search-box" placeholder="Buscar cartas...">
+        </div>
+        
+        <div class="card-grid" id="cardGrid">
+            <div class="loading">Carregando cartas...</div>
+        </div>
+        
+        <div class="combo-section">
+            <h2>Combos Recomendados</h2>
+            <div class="combo-list" id="comboList">
+                <div class="loading">Carregando combos...</div>
+            </div>
+        </div>
+        
+        <div class="combo-section">
+            <h2>Suas Cartas Selecionadas</h2>
+            <div class="selected-cards" id="selectedCards">
+                <div class="empty-state">Selecione cartas para ver combinações</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dados das cartas do Axie Infinity com URLs reais de imagens
+        const axieCards = [
+            {
+                id: 1,
+                name: "Risky Beast",
+                type: "beast",
+                energy: 1,
+                attack: 110,
+                image: "https://cdn.axieinfinity.com/explore-cards/risky-beast.svg",
+                description: "Ataca o inimigo mais próximo. Se este Axie estiver com menos de 50% de HP, causa +150% de dano."
+            },
+            {
+                id: 2,
+                name: "Aqua Stock",
+                type: "aquatic",
+                energy: 1,
+                attack: 80,
+                image: "https://cdn.axieinfinity.com/explore-cards/aqua-stock.svg",
+                description: "Ataca o inimigo mais próximo. Ganha 1 escudo se este Axie tiver escudos."
+            },
+            {
+                id: 3,
+                name: "Serious",
+                type: "plant",
+                energy: 1,
+                attack: 60,
+                image: "https://cdn.axieinfinity.com/explore-cards/serious.svg",
+                description: "Ataca o inimigo mais próximo. Aplica atordoamento se o alvo tiver menos de 30% de HP."
+            },
+            {
+                id: 4,
+                name: "Eggbomb",
+                type: "bird",
+                energy: 1,
+                attack: 100,
+                image: "https://cdn.axieinfinity.com/explore-cards/eggbomb.svg",
+                description: "Ataca um inimigo aleatório. Aplica atordoamento se este Axie tiver menos de 50% de HP."
+            },
+            {
+                id: 5,
+                name: "Cute Bunny",
+                type: "beast",
+                energy: 1,
+                attack: 120,
+                image: "https://cdn.axieinfinity.com/explore-cards/cute-bunny.svg",
+                description: "Ataca o inimigo mais próximo. Rouba 1 energia se este ataque eliminar o alvo."
+            },
+            {
+                id: 6,
+                name: "Spiky Wing",
+                type: "bug",
+                energy: 1,
+                attack: 70,
+                image: "https://cdn.axieinfinity.com/explore-cards/spiky-wing.svg",
+                description: "Ataca o inimigo mais próximo. Ignora escudos se o alvo tiver mais de 50% de HP."
+            },
+            {
+                id: 7,
+                name: "Tiny Turtle",
+                type: "reptile",
+                energy: 1,
+                attack: 50,
+                image: "https://cdn.axieinfinity.com/explore-cards/tiny-turtle.svg",
+                description: "Ataca o inimigo mais próximo. Ganha 2 escudos se este Axie não tiver escudos."
+            },
+            {
+                id: 8,
+                name: "Pocky",
+                type: "plant",
+                energy: 1,
+                attack: 90,
+                image: "https://cdn.axieinfinity.com/explore-cards/pocky.svg",
+                description: "Ataca o inimigo mais próximo. Cura 20% do HP máximo se este ataque eliminar o alvo."
+            },
+            {
+                id: 9,
+                name: "Heroic Reward",
+                type: "beast",
+                energy: 1,
+                attack: 130,
+                image: "https://cdn.axieinfinity.com/explore-cards/heroic-reward.svg",
+                description: "Ataca o inimigo mais próximo. Ganha 1 energia se este ataque eliminar o alvo."
+            },
+            {
+                id: 10,
+                name: "Anemone",
+                type: "aquatic",
+                energy: 1,
+                attack: 85,
+                image: "https://cdn.axieinfinity.com/explore-cards/anemone.svg",
+                description: "Ataca o inimigo mais próximo. Cura este Axie em 20% do dano causado."
+            },
+            {
+                id: 11,
+                name: "Vegetal Bite",
+                type: "plant",
+                energy: 1,
+                attack: 70,
+                image: "https://cdn.axieinfinity.com/explore-cards/vegetal-bite.svg",
+                description: "Ataca o inimigo mais próximo. Aplica veneno se o alvo já estiver envenenado."
+            },
+            {
+                id: 12,
+                name: "Feather Spear",
+                type: "bird",
+                energy: 1,
+                attack: 110,
+                image: "https://cdn.axieinfinity.com/explore-cards/feather-spear.svg",
+                description: "Ataca o inimigo mais próximo. Ignora escudos se este Axie tiver mais de 50% de HP."
+            }
+        ];
+
+        // Combos conhecidos
+        const combos = [
+            {
+                name: "Combo Bestial",
+                cards: [1, 5, 9],
+                description: "Risky Beast + Cute Bunny + Heroic Reward: Sequência de alto dano com potencial de roubo de energia.",
+                type: "beast"
+            },
+            {
+                name: "Combo Aquático Defensivo",
+                cards: [2, 10],
+                description: "Aqua Stock + Anemone: Combinação defensiva com cura e geração de escudos.",
+                type: "aquatic"
+            },
+            {
+                name: "Combo de Plantas Tóxicas",
+                cards: [3, 8, 11],
+                description: "Serious + Pocky + Vegetal Bite: Combinação de controle com atordoamento e veneno.",
+                type: "plant"
+            },
+            {
+                name: "Combo Aéreo Ofensivo",
+                cards: [4, 12],
+                description: "Eggbomb + Feather Spear: Ataques de alto dano que ignoram defesas.",
+                type: "bird"
+            },
+            {
+                name: "Combo Resistente",
+                cards: [7],
+                description: "Tiny Turtle: Quando combinado com cartas de planta, ganha escudos adicionais.",
+                type: "reptile"
+            },
+            {
+                name: "Combo de Invasão",
+                cards: [6],
+                description: "Spiky Wing: Ignora escudos, eficaz contra times defensivos.",
+                type: "bug"
+            }
+        ];
+
+        // Elementos DOM
+        const cardGrid = document.getElementById('cardGrid');
+        const comboList = document.getElementById('comboList');
+        const selectedCardsContainer = document.getElementById('selectedCards');
+        const filterButtons = document.querySelectorAll('.filter-btn');
+        const searchBox = document.querySelector('.search-box');
+
+        // Cartas selecionadas pelo usuário
+        let selectedCards = [];
+
+        // Inicializar a página
+        function init() {
+            renderCards(axieCards);
+            renderCombos(combos);
+            setupEventListeners();
+        }
+
+        // Renderizar cartas na grade
+        function renderCards(cards) {
+            cardGrid.innerHTML = '';
+            
+            if (cards.length === 0) {
+                cardGrid.innerHTML = '<div class="empty-state">Nenhuma carta encontrada</div>';
+                return;
+            }
+            
+            cards.forEach(card => {
+                const cardElement = document.createElement('div');
+                cardElement.className = 'card';
+                cardElement.dataset.id = card.id;
+                cardElement.dataset.type = card.type;
+                
+                cardElement.innerHTML = `
+                    <div class="card-energy">${card.energy}</div>
+                    <div class="card-attack">${card.attack}</div>
+                    <img src="${card.image}" alt="${card.name}" class="card-image" onerror="this.src='https://via.placeholder.com/200x280/2c3e50/ffffff?text=Imagem+Não+Disponível'">
+                    <div class="card-info">
+                        <div class="card-name">${card.name}</div>
+                        <div class="card-type type-${card.type}">${card.type.toUpperCase()}</div>
+                        <div class="card-description">${card.description}</div>
+                    </div>
+                `;
+                
+                cardGrid.appendChild(cardElement);
+            });
+        }
+
+        // Renderizar combos
+        function renderCombos(combos) {
+            comboList.innerHTML = '';
+            
+            if (combos.length === 0) {
+                comboList.innerHTML = '<div class="empty-state">Nenhum combo encontrado</div>';
+                return;
+            }
+            
+            combos.forEach(combo => {
+                const comboElement = document.createElement('div');
+                comboElement.className = 'combo-item';
+                
+                // Encontrar as cartas do combo
+                const comboCardElements = combo.cards.map(cardId => {
+                    const card = axieCards.find(c => c.id === cardId);
+                    if (card) {
+                        return `<div class="combo-card"><img src="${card.image}" alt="${card.name}" onerror="this.src='https://via.placeholder.com/50x70/2c3e50/ffffff?text=Carta'"></div>`;
+                    }
+                    return '';
+                }).join('');
+                
+                comboElement.innerHTML = `
+                    <h3>${combo.name}</h3>
+                    <div class="combo-cards">
+                        ${comboCardElements}
+                    </div>
+                    <div class="combo-description">${combo.description}</div>
+                `;
+                
+                comboList.appendChild(comboElement);
+            });
+        }
+
+        // Configurar event listeners
+        function setupEventListeners() {
+            // Filtros por tipo
+            filterButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    // Remover classe active de todos os botões
+                    filterButtons.forEach(btn => btn.classList.remove('active'));
+                    // Adicionar classe active ao botão clicado
+                    button.classList.add('active');
+                    
+                    const filter = button.dataset.filter;
+                    
+                    if (filter === 'all') {
+                        renderCards(axieCards);
+                    } else {
+                        const filteredCards = axieCards.filter(card => card.type === filter);
+                        renderCards(filteredCards);
+                    }
+                });
+            });
+            
+            // Busca
+            searchBox.addEventListener('input', (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+                
+                if (searchTerm === '') {
+                    const activeFilter = document.querySelector('.filter-btn.active').dataset.filter;
+                    
+                    if (activeFilter === 'all') {
+                        renderCards(axieCards);
+                    } else {
+                        const filteredCards = axieCards.filter(card => card.type === activeFilter);
+                        renderCards(filteredCards);
+                    }
+                } else {
+                    const filteredCards = axieCards.filter(card => 
+                        card.name.toLowerCase().includes(searchTerm) || 
+                        card.description.toLowerCase().includes(searchTerm)
+                    );
+                    renderCards(filteredCards);
+                }
+            });
+            
+            // Seleção de cartas
+            cardGrid.addEventListener('click', (e) => {
+                const cardElement = e.target.closest('.card');
+                
+                if (cardElement) {
+                    const cardId = parseInt(cardElement.dataset.id);
+                    const card = axieCards.find(c => c.id === cardId);
+                    
+                    if (card) {
+                        toggleCardSelection(card, cardElement);
+                    }
+                }
+            });
+        }
+
+        // Alternar seleção de carta
+        function toggleCardSelection(card, cardElement) {
+            const index = selectedCards.findIndex(c => c.id === card.id);
+            
+            if (index === -1) {
+                // Adicionar carta às selecionadas
+                selectedCards.push(card);
+                cardElement.classList.add('selected');
+            } else {
+                // Remover carta das selecionadas
+                selectedCards.splice(index, 1);
+                cardElement.classList.remove('selected');
+            }
+            
+            updateSelectedCardsDisplay();
+        }
+
+        // Atualizar display das cartas selecionadas
+        function updateSelectedCardsDisplay() {
+            selectedCardsContainer.innerHTML = '';
+            
+            if (selectedCards.length === 0) {
+                selectedCardsContainer.innerHTML = '<div class="empty-state">Selecione cartas para ver combinações</div>';
+                return;
+            }
+            
+            selectedCards.forEach(card => {
+                const selectedCardElement = document.createElement('div');
+                selectedCardElement.className = 'selected-card';
+                
+                selectedCardElement.innerHTML = `
+                    <div class="remove-card">×</div>
+                    <img src="${card.image}" alt="${card.name}" onerror="this.src='https://via.placeholder.com/70x100/2c3e50/ffffff?text=Carta'">
+                `;
+                
+                // Adicionar evento para remover carta
+                selectedCardElement.querySelector('.remove-card').addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    
+                    // Remover carta das selecionadas
+                    const index = selectedCards.findIndex(c => c.id === card.id);
+                    if (index !== -1) {
+                        selectedCards.splice(index, 1);
+                    }
+                    
+                    // Remover classe selected do card na grade
+                    const cardElement = document.querySelector(`.card[data-id="${card.id}"]`);
+                    if (cardElement) {
+                        cardElement.classList.remove('selected');
+                    }
+                    
+                    updateSelectedCardsDisplay();
+                });
+                
+                selectedCardsContainer.appendChild(selectedCardElement);
+            });
+        }
+
+        // Inicializar a aplicação
+        init();
+    </script>
+</body>
+</html>
