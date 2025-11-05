@@ -1,0 +1,85 @@
+body {
+  background-color: #0d1117;
+  color: #e6edf3;
+  font-family: "Segoe UI", sans-serif;
+  padding: 20px;
+  margin: 0;
+}
+
+h1 {
+  text-align: center;
+  color: #58a6ff;
+}
+
+.filtros {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 20px;
+}
+
+select,
+input,
+button {
+  background-color: #161b22;
+  color: #e6edf3;
+  border: 1px solid #30363d;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 15px;
+}
+
+button {
+  cursor: pointer;
+  background-color: #238636;
+  border: none;
+  font-weight: bold;
+}
+
+button:hover {
+  background-color: #2ea043;
+}
+
+.axie-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 15px;
+}
+
+.axie-card {
+  background: #161b22;
+  border-radius: 12px;
+  padding: 12px;
+  text-align: center;
+  box-shadow: 0 0 10px #0004;
+  transition: transform 0.2s;
+}
+
+.axie-card:hover {
+  transform: scale(1.03);
+}
+
+.axie-card img {
+  width: 100%;
+  border-radius: 12px;
+}
+
+.meta {
+  color: #9ecbff;
+  font-weight: bold;
+}
+
+.tag {
+  font-weight: bold;
+  display: inline-block;
+  margin-top: 4px;
+}
+
+.raro {
+  color: #00ff95;
+}
+
+.meta-alto {
+  color: #ffd700;
+}
